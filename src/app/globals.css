@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * 비급여 눈금 디자인 규칙 (진료비 영수증 / 가격표 메타포)
+ * - 종이색 #FAF9F6, 먹색 #141413 (명암비 17.6:1), 보조 #57534E (명암비 7.1:1)
+ * - 의료 청록 #0F766E (정상/확인됨), 인주 경고 #B42318 (금액 미기재)
+ * - 보라·파랑 그라데이션, 글래스모피즘, 이모지 아이콘 금지
+ * - 여백 척도: 8px / 16px / 24px, 버튼 최소 높이 48px
+ */
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --sheet: #ffffff;
+  --rule: #d6d3cd;
+  --ink: #141413;
+  --ink-muted: #57534e;
+  --teal: #0f766e;
+  --alert: #b42318;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", "Segoe UI", sans-serif;
+}
+
+.receipt-rule {
+  border-bottom: 1px dashed var(--rule);
+}
+
+.tap-btn {
+  min-height: 48px;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 140ms ease;
+}
+
+.tap-btn:active {
+  transform: scale(0.97);
+}
