@@ -34,7 +34,25 @@ interface SavedClinic {
   note: string;
 }
 
-export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
+interface HiraBenchmarkItem {
+  code: string;
+  label: string;
+  categoryName: string;
+  hospitalCount: number;
+  minPrice: number;
+  medianMinPrice: number;
+  medianMaxPrice: number;
+  maxPrice: number;
+  spreadRatio: number;
+}
+
+export function ClinicBillApp({
+  dataset,
+  hiraItems,
+}: {
+  dataset: MeasuredDataset;
+  hiraItems: HiraBenchmarkItem[];
+}) {
   const [category, setCategory] = useState<string>("치과");
   const [budgetMan, setBudgetMan] = useState<number>(120);
   const [itemQuery, setItemQuery] = useState<string>("임플란트");
@@ -94,10 +112,21 @@ export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
     return values.sort((a, b) => a - b);
   }, [filteredQuestions]);
 
+  const activeHiraItem = useMemo(() => {
+    if (/레진|충치/.test(itemQuery)) return hiraItems.find((i) => i.code === "L1100") ?? hiraItems[0];
+    if (/크라운|보철|금니/.test(itemQuery)) return hiraItems.find((i) => i.code === "O0100") ?? hiraItems[0];
+    return hiraItems.find((i) => i.code === "H1100") ?? hiraItems[0];
+  }, [hiraItems, itemQuery]);
+
   const minPrice = extractedPrices[0] ?? 0;
   const maxPrice = extractedPrices[extractedPrices.length - 1] ?? 0;
   const budgetKrw = budgetMan * 10_000;
-  const rulerMax = Math.max(maxPrice, budgetKrw, 2_000_000);
+  const rulerMax = Math.max(
+    maxPrice,
+    budgetKrw,
+    activeHiraItem?.medianMaxPrice ?? 0,
+    2_500_000
+  );
 
   const phoneScript = buildPhoneCheckScript({
     treatment: itemQuery.trim() || category,
@@ -244,22 +273,58 @@ export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
           </div>
 
           <svg
-            viewBox="0 0 640 76"
+            viewBox="0 0 640 94"
             className="w-full"
             role="img"
-            aria-label="AI 답변에 적힌 금액 범위와 내 예산 눈금자"
+            aria-label="AI 답변 금액, 심평원 병원 중앙값, 내 예산 이중 눈금자"
           >
-            {/* Base ruler line */}
-            <rect x="16" y="34" width="608" height="4" rx="2" fill="#e7e5e0" />
+            {/* Row 1: AI stated prices */}
+            <rect x="16" y="26" width="608" height="4" rx="2" fill="#e7e5e0" />
+            {extractedPrices.length > 0 && (
+              <rect
+                x={16 + (minPrice / rulerMax) * 608}
+                y="22"
+                width={Math.max(8, ((maxPrice - minPrice) / rulerMax) * 608)}
+                height="12"
+                rx="3"
+                fill="#b42318"
+                opacity="0.28"
+              />
+            )}
+            {extractedPrices.map((p, idx) => {
+              const cx = 16 + Math.min(1, p / rulerMax) * 608;
+              return <circle key={`${p}-${idx}`} cx={cx} cy="28" r="4.5" fill="#b42318" />;
+            })}
+
+            {/* Row 2: HIRA actual hospital median min~max band */}
+            <rect x="16" y="50" width="608" height="4" rx="2" fill="#e7e5e0" />
+            {activeHiraItem && (
+              <rect
+                x={16 + Math.min(1, activeHiraItem.medianMinPrice / rulerMax) * 608}
+                y="45"
+                width={Math.max(
+                  10,
+                  ((Math.min(rulerMax, activeHiraItem.medianMaxPrice) -
+                    Math.min(rulerMax, activeHiraItem.medianMinPrice)) /
+                    rulerMax) *
+                    608
+                )}
+                height="14"
+                rx="3"
+                fill="#141413"
+                opacity="0.82"
+              />
+            )}
+
             {/* Ruler ticks */}
             {[0, 0.25, 0.5, 0.75, 1].map((t) => {
               const x = 16 + t * 608;
               return (
                 <g key={t}>
-                  <line x1={x} y1="26" x2={x} y2="46" stroke="#a8a29e" strokeWidth="1.5" />
+                  <line x1={x} y1="62" x2={x} y2="70" stroke="#a8a29e" strokeWidth="1.5" />
                   <text
                     x={x}
-                    y="66"
+                    y="86"
                     textAnchor={t === 0 ? "start" : t === 1 ? "end" : "middle"}
                     fontSize="11"
                     fill="#57534e"
@@ -269,35 +334,19 @@ export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
                 </g>
               );
             })}
-            {/* Extracted AI price band */}
-            {extractedPrices.length > 0 && (
-              <rect
-                x={16 + (minPrice / rulerMax) * 608}
-                y="30"
-                width={Math.max(8, ((maxPrice - minPrice) / rulerMax) * 608)}
-                height="12"
-                rx="3"
-                fill="#b42318"
-                opacity="0.28"
-              />
-            )}
-            {/* Individual AI price dots */}
-            {extractedPrices.map((p, idx) => {
-              const cx = 16 + Math.min(1, p / rulerMax) * 608;
-              return <circle key={`${p}-${idx}`} cx={cx} cy="36" r="4.5" fill="#b42318" />;
-            })}
-            {/* User budget marker */}
+
+            {/* User budget vertical teal marker */}
             <line
               x1={16 + Math.min(1, budgetKrw / rulerMax) * 608}
-              y1="14"
+              y1="10"
               x2={16 + Math.min(1, budgetKrw / rulerMax) * 608}
-              y2="50"
+              y2="68"
               stroke="#0f766e"
               strokeWidth="3"
             />
             <circle
               cx={16 + Math.min(1, budgetKrw / rulerMax) * 608}
-              cy="14"
+              cy="10"
               r="5"
               fill="#0f766e"
             />
@@ -314,7 +363,11 @@ export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
             className="w-full accent-[#0f766e]"
           />
           <p className="text-xs text-[#57534e]">
-            붉은 점은 GenRank.com 답변 원문에 적힌 실제 금액, 청록 선은 내 예산입니다.
+            위 붉은 점: AI 답변 원문 금액 · 아래 먹색 막대:{" "}
+            {activeHiraItem
+              ? `심평원 ${activeHiraItem.label} ${activeHiraItem.hospitalCount}곳 중앙값(${formatKrw(activeHiraItem.medianMinPrice)}~${formatKrw(activeHiraItem.medianMaxPrice)})`
+              : "심평원 병원 중앙값"}{" "}
+            · 세로 청록 선: 내 예산
           </p>
         </div>
 
@@ -446,6 +499,24 @@ export function ClinicBillApp({ dataset }: { dataset: MeasuredDataset }) {
                         ? formatKrw(it.minPrc)
                         : `${formatKrw(it.minPrc)} ~ ${formatKrw(it.maxPrc)}`}
                     </span>
+                    <a
+                      href={`https://map.naver.com/p/search/${encodeURIComponent(it.yadmNm)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded border border-[#d6d3cd] bg-white px-2.5 py-1 text-xs font-semibold text-[#141413]"
+                    >
+                      지도
+                    </a>
+                    {it.url && (
+                      <a
+                        href={it.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded border border-[#d6d3cd] bg-white px-2.5 py-1 text-xs font-semibold text-[#0f766e]"
+                      >
+                        병원 고지
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() =>

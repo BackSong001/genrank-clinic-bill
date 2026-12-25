@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint src",
     "test": "vitest run",
-    "refresh": "node scripts/refresh-genrank.mjs"
+    "refresh": "node scripts/refresh-genrank.mjs",
+    "refresh:hira": "node scripts/refresh-hira.mjs"
   },
   "dependencies": {
     "next": "^15.3.3",

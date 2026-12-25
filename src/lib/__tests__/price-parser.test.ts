@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import measured from "@/data/genrank-measured.json";
+import hiraBenchmark from "@/data/hira-benchmark.json";
 import {
   buildPhoneCheckScript,
   buildWeeklyRecheckIcs,
@@ -66,5 +67,19 @@ describe("price-parser & measured GenRank dataset", () => {
     expect(ics).toContain("BEGIN:VCALENDAR");
     expect(ics).toContain("DTSTART:20261227T010000Z");
     expect(ics).toContain("END:VCALENDAR");
+  });
+
+  it("verifies real HIRA 1,172-hospital benchmark totals and median ordering", () => {
+    const sumHospitals = hiraBenchmark.items.reduce((s, i) => s + i.hospitalCount, 0);
+    expect(hiraBenchmark.totalHospitals).toBe(sumHospitals);
+    expect(hiraBenchmark.items.length).toBe(3);
+    for (const item of hiraBenchmark.items) {
+      expect(item.minPrice).toBeGreaterThan(0);
+      expect(item.minPrice).toBeLessThanOrEqual(item.medianMinPrice);
+      expect(item.medianMinPrice).toBeLessThanOrEqual(item.medianMaxPrice);
+      expect(item.medianMaxPrice).toBeLessThanOrEqual(item.maxPrice);
+      expect(item.lowestHospitals.length).toBeGreaterThan(0);
+      expect(item.highestHospitals.length).toBeGreaterThan(0);
+    }
   });
 });

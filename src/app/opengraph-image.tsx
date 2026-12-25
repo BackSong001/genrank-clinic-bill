@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div style={{ fontSize: 58, fontWeight: 900, lineHeight: 1.18 }}>
-            AI가 &ldquo;저렴하다&rdquo;고 한 {summary.mentionsCheapCount}편 중 {summary.mentionsCheapWithoutPrice}편은 금액이 없습니다
+            {`AI가 "저렴하다"고 한 ${summary.mentionsCheapCount}편 중 ${summary.mentionsCheapWithoutPrice}편은 금액이 없습니다`}
           </div>
           <div style={{ fontSize: 26, color: "#44403C" }}>
             치과·임플란트·교정·피부과 예약 전화 전 심평원 비급여 금액 대조

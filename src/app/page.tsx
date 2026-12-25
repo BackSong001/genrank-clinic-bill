@@ -1,6 +1,8 @@
+import Link from "next/link";
+import hiraBenchmark from "@/data/hira-benchmark.json";
 import { ClinicBillApp } from "@/components/ClinicBillApp";
 import { getMeasuredDataset } from "@/lib/genrank";
-import { getGenRankQuestionUrl } from "@/lib/price-parser";
+import { formatKrw, getGenRankQuestionUrl } from "@/lib/price-parser";
 
 export default function HomePage() {
   const dataset = getMeasuredDataset();
@@ -11,6 +13,7 @@ export default function HomePage() {
   const cheapMissingPct = Math.round(
     (summary.mentionsCheapWithoutPrice / summary.mentionsCheapCount) * 100
   );
+  const implantHira = hiraBenchmark.items.find((i) => i.code === "H1100");
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -18,20 +21,22 @@ export default function HomePage() {
       <header className="flex flex-col gap-2 border-b-2 border-[#141413] pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
           <span className="font-bold text-[#0f766e]">비급여 눈금</span>
-          <span>{`측정 주: ${summary.measuredWeek} · 답변 ${summary.totalResponses}편 실측`}</span>
+          <span>
+            {`측정 주: ${summary.measuredWeek} · AI 답변 ${summary.totalResponses}편 × 심평원 병원 ${hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳`}
+          </span>
         </div>
         <h1 className="text-2xl font-black leading-snug tracking-tight text-[#141413] sm:text-3xl">
           AI가 &ldquo;저렴하다&rdquo;고 한 치과·병원, 실제 금액은 몇 편이나 적었을까?
         </h1>
         <p className="text-sm leading-relaxed text-[#44403c]">
-          치과·임플란트·교정·피부과 예약 전화를 걸기 직전, AI 답변에 빠진 비급여 금액을 확인하고 건강보험심사평가원 공개 자료와 대조하는 도구입니다.
+          치과·임플란트·교정·피부과 예약 전화를 걸기 직전, AI 답변에 빠진 비급여 금액을 확인하고 건강보험심사평가원 실제 병원 공개 자료와 대조하는 도구입니다.
         </p>
       </header>
 
-      {/* Core Measured Evidence (Receipt Summary) */}
+      {/* Core Measured Evidence (Receipt Summary: GenRank 108 vs HIRA 1,172) */}
       <section className="rounded-lg border border-[#d6d3cd] bg-white p-4 sm:p-6">
         <h2 className="pb-4 text-sm font-bold text-[#141413] receipt-rule">
-          {`실측 요약 (2026-12-20, GenRank.com API v2 · 4개 분야 질문 ${summary.questionCount}개 · 답변 ${summary.totalResponses}편)`}
+          {`실측 대조 (${summary.measuredWeek}, GenRank.com API v2 답변 ${summary.totalResponses}편 × 심평원 병원 ${hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳)`}
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
@@ -49,11 +54,17 @@ export default function HomePage() {
             <span className="text-xs text-[#57534e]">{cheapMissingPct}%가 근거 금액 미기재</span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-[#57534e]">비급여 고지·심평원 언급</span>
+            <span className="text-xs text-[#57534e]">심평원 임플란트 330곳 중앙값</span>
             <strong className="text-2xl font-black text-[#0f766e]">
-              {summary.mentionsHiraCount} / {summary.totalResponses}편
+              {implantHira
+                ? `${formatKrw(implantHira.medianMinPrice)}~${formatKrw(implantHira.medianMaxPrice)}`
+                : "140만~205만 원"}
             </strong>
-            <span className="text-xs text-[#57534e]">의료법 제45조 고지 의무 기준</span>
+            <span className="text-xs text-[#57534e]">
+              {implantHira
+                ? `최저 ${formatKrw(implantHira.minPrice)} ~ 최고 ${formatKrw(implantHira.maxPrice)} (${implantHira.spreadRatio}배)`
+                : "병원 간 8.3배 편차"}
+            </span>
           </div>
         </div>
         <p className="mt-4 border-t border-dashed border-[#d6d3cd] pt-4 text-xs leading-relaxed text-[#57534e]">
@@ -66,12 +77,25 @@ export default function HomePage() {
           >
             dental-network-brands-affordable
           </a>
-          ) 안에서도 AI가 적은 금액은 <strong>16만 원 ~ 130만 원</strong>까지 8배 넘게 벌어집니다. 모든 수치는 GenRank.com API v2 답변 원문에서 규칙으로 뽑은 값입니다.
+          )에서 AI가 &ldquo;저렴하다&rdquo;며 적은 금액은 <strong>16만 원 ~ 130만 원</strong>으로, 심평원 실제 치과임플란트 병원 330곳 최소가 중앙값(<strong>140만 원</strong>)보다 전부 낮습니다. 비급여 고지·심평원을 언급한 답변도 {summary.mentionsHiraCount}/{summary.totalResponses}편뿐입니다(의료법 제45조).
         </p>
+
+        {/* Direct Links to HIRA Item SSR Pages */}
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-dashed border-[#d6d3cd] pt-4">
+          {hiraBenchmark.items.map((item) => (
+            <Link
+              key={item.code}
+              href={`/item/${encodeURIComponent(item.code)}`}
+              className="rounded-md border border-[#d6d3cd] bg-[#faf9f6] px-3 py-2 text-xs font-semibold text-[#141413] hover:border-[#0f766e] hover:text-[#0f766e]"
+            >
+              {`${item.label} (${item.hospitalCount}곳: ${formatKrw(item.medianMinPrice)}~${formatKrw(item.medianMaxPrice)})`}
+            </Link>
+          ))}
+        </div>
       </section>
 
-      {/* Interactive Price Ruler, Script, HIRA Lookup & Saved Candidates */}
-      <ClinicBillApp dataset={dataset} />
+      {/* Interactive Dual Price Ruler, Script, HIRA Lookup & Saved Candidates */}
+      <ClinicBillApp dataset={dataset} hiraItems={hiraBenchmark.items} />
 
       {/* Full SSR Directory of Measured Questions */}
       <section className="rounded-lg border border-[#d6d3cd] bg-white p-4 sm:p-6">
@@ -120,7 +144,7 @@ export default function HomePage() {
           >
             GenRank.com
           </a>{" "}
-          · 법령 근거: 의료법 제45조(비급여 진료비용 등의 고지) · 공공데이터: 건강보험심사평가원 비급여 진료비 정보조회서비스
+          · 법령 근거: 의료법 제45조(비급여 진료비용 등의 고지) · 공공데이터: 건강보험심사평가원 비급여 진료비 정보조회서비스 ({hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳)
         </p>
       </footer>
     </main>

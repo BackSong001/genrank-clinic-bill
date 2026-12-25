@@ -1,0 +1,338 @@
+{
+  "fetchedAt": "2026-12-25",
+  "source": "건강보험심사평가원 비급여 진료비 정보조회서비스 (getNonPaymentItemHospList)",
+  "totalHospitals": 1172,
+  "items": [
+    {
+      "code": "H1100",
+      "label": "치과임플란트",
+      "categoryName": "임플란트",
+      "relatedSlugs": [
+        "health-implant-best-general",
+        "health-implant-best-general-2",
+        "dental-network-brands-affordable"
+      ],
+      "hospitalCount": 330,
+      "sampledCount": 330,
+      "minPrice": 500000,
+      "medianMinPrice": 1400000,
+      "medianMaxPrice": 2025000,
+      "maxPrice": 4159690,
+      "spreadRatio": 8.3,
+      "lowestHospitals": [
+        {
+          "yadmNm": "의료법인 명지의료재단 명지병원",
+          "clCdNm": "종합병원",
+          "sidoCdNm": "충북",
+          "sgguCdNm": "제천시",
+          "minPrc": 500000,
+          "maxPrc": 1500000,
+          "url": "http://www.jcmj.co.kr/top/bbs/board.php?bo_table=f06&wr_id=49"
+        },
+        {
+          "yadmNm": "국군수도치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경기",
+          "sgguCdNm": "성남분당구",
+          "minPrc": 600000,
+          "maxPrc": 1000000,
+          "url": ""
+        },
+        {
+          "yadmNm": "국군수도치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경기",
+          "sgguCdNm": "성남분당구",
+          "minPrc": 600000,
+          "maxPrc": 1000000,
+          "url": ""
+        },
+        {
+          "yadmNm": "부곡치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경기",
+          "sgguCdNm": "의왕시",
+          "minPrc": 700000,
+          "maxPrc": 1500000,
+          "url": ""
+        },
+        {
+          "yadmNm": "드라마치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경기",
+          "sgguCdNm": "성남분당구",
+          "minPrc": 770000,
+          "maxPrc": 1150000,
+          "url": "http://dramaclinic.com/guide/07_guide.php"
+        }
+      ],
+      "highestHospitals": [
+        {
+          "yadmNm": "서울대학교치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "종로구",
+          "minPrc": 1907790,
+          "maxPrc": 4159690,
+          "url": "https://www.snudh.org/portal/bbs/selectTreatmentPayList.do?menuNo=23020500"
+        },
+        {
+          "yadmNm": "연세대학교의과대학 강남세브란스병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "강남구",
+          "minPrc": 2100000,
+          "maxPrc": 4000000,
+          "url": "http://gs.iseverance.com/guidance/medi_guid/notpayfee/"
+        },
+        {
+          "yadmNm": "재단법인아산사회복지재단 서울아산병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "송파구",
+          "minPrc": 2300000,
+          "maxPrc": 4000000,
+          "url": "http://www.amc.seoul.kr/asan/footer/nonpay.do"
+        },
+        {
+          "yadmNm": "학교법인 고려중앙학원 고려대학교의과대학부속병원(안암병원)",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "성북구",
+          "minPrc": 2130050,
+          "maxPrc": 3995900,
+          "url": "http://anam.kumc.or.kr/guide/costClinic01.do"
+        },
+        {
+          "yadmNm": "연세대학교치과대학치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "서대문구",
+          "minPrc": 1920000,
+          "maxPrc": 3980000,
+          "url": "http://sev.iseverance.com/dental/guidance/medi_guid/notpayfee/list.asp"
+        }
+      ]
+    },
+    {
+      "code": "L1100",
+      "label": "광중합형 복합레진 충전",
+      "categoryName": "치과",
+      "relatedSlugs": [
+        "dental-network-brands-affordable",
+        "health-dental-best-laminate"
+      ],
+      "hospitalCount": 400,
+      "sampledCount": 400,
+      "minPrice": 10000,
+      "medianMinPrice": 70000,
+      "medianMaxPrice": 150000,
+      "maxPrice": 382500,
+      "spreadRatio": 38.3,
+      "lowestHospitals": [
+        {
+          "yadmNm": "강릉아산병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "강원",
+          "sgguCdNm": "강릉시",
+          "minPrc": 10000,
+          "maxPrc": 130000,
+          "url": "http://www.gnah.co.kr/footer/expense/expense01.jsp"
+        },
+        {
+          "yadmNm": "의료법인 온병원그룹의료재단 온병원",
+          "clCdNm": "종합병원",
+          "sidoCdNm": "부산",
+          "sgguCdNm": "부산진구",
+          "minPrc": 10000,
+          "maxPrc": 150000,
+          "url": "http://www.onhospital.org/guide/guide05.php"
+        },
+        {
+          "yadmNm": "전남대학교치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "전남광주",
+          "sgguCdNm": "광주북구",
+          "minPrc": 15000,
+          "maxPrc": 201000,
+          "url": "http://www.cnudh.co.kr/sub.php?PID=020601"
+        },
+        {
+          "yadmNm": "연세대학교치과대학치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "서대문구",
+          "minPrc": 19000,
+          "maxPrc": 290000,
+          "url": "http://sev.iseverance.com/dental/guidance/medi_guid/notpayfee/list.asp"
+        },
+        {
+          "yadmNm": "충청남도 홍성의료원",
+          "clCdNm": "종합병원",
+          "sidoCdNm": "충남",
+          "sgguCdNm": "홍성군",
+          "minPrc": 20000,
+          "maxPrc": 100000,
+          "url": "https://www.hsmc.or.kr/index.html?fpage=3_8"
+        }
+      ],
+      "highestHospitals": [
+        {
+          "yadmNm": "경희대학교치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "동대문구",
+          "minPrc": 72100,
+          "maxPrc": 382500,
+          "url": "http://www.khuhs.or.kr/np/index.php?hospital=dm"
+        },
+        {
+          "yadmNm": "단국대학교치과대학치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "충남",
+          "sgguCdNm": "천안동남구",
+          "minPrc": 80000,
+          "maxPrc": 360000,
+          "url": "http://dudh.dankook.ac.kr/news.htm"
+        },
+        {
+          "yadmNm": "구미예치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경북",
+          "sgguCdNm": "구미시",
+          "minPrc": 150000,
+          "maxPrc": 350000,
+          "url": ""
+        },
+        {
+          "yadmNm": "부산대학교치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "경남",
+          "sgguCdNm": "양산시",
+          "minPrc": 114600,
+          "maxPrc": 324400,
+          "url": "http://www.pnuh.co.kr:8085/01_medical/05.jsp"
+        },
+        {
+          "yadmNm": "서울대학교치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "종로구",
+          "minPrc": 60800,
+          "maxPrc": 322600,
+          "url": "https://www.snudh.org/portal/bbs/selectTreatmentPayList.do?menuNo=23020500"
+        }
+      ]
+    },
+    {
+      "code": "O0100",
+      "label": "골드크라운(금니)",
+      "categoryName": "치과",
+      "relatedSlugs": [
+        "dental-network-brands-affordable",
+        "health-dental-best-laminate"
+      ],
+      "hospitalCount": 442,
+      "sampledCount": 442,
+      "minPrice": 140000,
+      "medianMinPrice": 400000,
+      "medianMaxPrice": 500000,
+      "maxPrice": 1067000,
+      "spreadRatio": 7.6,
+      "lowestHospitals": [
+        {
+          "yadmNm": "충청북도 청주의료원",
+          "clCdNm": "종합병원",
+          "sidoCdNm": "충북",
+          "sgguCdNm": "청주서원구",
+          "minPrc": 140000,
+          "maxPrc": 550000,
+          "url": "http://www.cjmc.or.kr/list.php?bbs_id=bisuga2"
+        },
+        {
+          "yadmNm": "화순전남대학교병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "전남광주",
+          "sgguCdNm": "화순군",
+          "minPrc": 185000,
+          "maxPrc": 630000,
+          "url": "http://www.cnuhh.com/sub.htm?PID=0304"
+        },
+        {
+          "yadmNm": "학교법인 건양교육재단 건양대학교병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "대전",
+          "sgguCdNm": "대전서구",
+          "minPrc": 250000,
+          "maxPrc": 500000,
+          "url": "http://www.kyuh.ac.kr/popup/notpayfee.asp"
+        },
+        {
+          "yadmNm": "학교법인 건양교육재단 건양대학교병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "대전",
+          "sgguCdNm": "대전서구",
+          "minPrc": 250000,
+          "maxPrc": 500000,
+          "url": "http://www.kyuh.ac.kr/popup/notpayfee.asp"
+        },
+        {
+          "yadmNm": "학교법인 건양교육재단 건양대학교병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "대전",
+          "sgguCdNm": "대전서구",
+          "minPrc": 250000,
+          "maxPrc": 500000,
+          "url": "http://www.kyuh.ac.kr/popup/notpayfee.asp"
+        }
+      ],
+      "highestHospitals": [
+        {
+          "yadmNm": "삼성서울병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "강남구",
+          "minPrc": 526900,
+          "maxPrc": 1067000,
+          "url": "http://www.samsunghospital.com/home/info/unInsuraList.do"
+        },
+        {
+          "yadmNm": "삼성서울병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "강남구",
+          "minPrc": 526900,
+          "maxPrc": 1067000,
+          "url": "http://www.samsunghospital.com/home/info/unInsuraList.do"
+        },
+        {
+          "yadmNm": "삼육치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "동대문구",
+          "minPrc": 400000,
+          "maxPrc": 1000000,
+          "url": "http://www.sadh.co.kr/med/med04_um.html?mNum=3&tNum=2&PHPSESSID=1bbc6684417206d5d40856729a3db5c2"
+        },
+        {
+          "yadmNm": "삼육치과병원",
+          "clCdNm": "치과병원",
+          "sidoCdNm": "서울",
+          "sgguCdNm": "동대문구",
+          "minPrc": 400000,
+          "maxPrc": 1000000,
+          "url": "http://www.sadh.co.kr/med/med04_um.html?mNum=3&tNum=2&PHPSESSID=1bbc6684417206d5d40856729a3db5c2"
+        },
+        {
+          "yadmNm": "경북대학교병원",
+          "clCdNm": "상급종합",
+          "sidoCdNm": "대구",
+          "sgguCdNm": "대구중구",
+          "minPrc": 507000,
+          "maxPrc": 872000,
+          "url": "http://knuh.kr/06_custom/custom_05.asp"
+        }
+      ]
+    }
+  ]
+}
