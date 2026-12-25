@@ -1,7 +1,7 @@
 import type { HiraFeeItem, HiraSearchResponse } from "./types";
 
 const HIRA_BASE =
-  "https://apis.data.go.kr/B551182/nonPaymentDamtInfoService/getNonPaymentItemHospDtlList";
+  "https://apis.data.go.kr/B551182/nonPaymentDamtInfoService/getNonPaymentItemHospList";
 
 export const HIRA_PORTAL_URL = "https://www.hira.or.kr/npay/index.do";
 
@@ -19,6 +19,14 @@ export const SIDO_OPTIONS = [
   { code: "390000", label: "제주" },
 ];
 
+// Verified HIRA item codes from getNonPaymentItemCodeList
+function resolveHiraItemCode(keyword: string): { code: string; label: string } {
+  const k = keyword.trim();
+  if (/충치|레진|복합레진/.test(k)) return { code: "L1100", label: "광중합형 복합레진 충전" };
+  if (/크라운|금니|보철|골드/.test(k)) return { code: "O0100", label: "골드크라운(금니)" };
+  return { code: "H1100", label: "치과임플란트" };
+}
+
 function extractRawKey(): string | null {
   const key = process.env.HIRA_API_KEY?.trim();
   if (!key || key === "your_data_go_kr_service_key_here") return null;
@@ -26,17 +34,18 @@ function extractRawKey(): string | null {
 }
 
 function normalizeServiceKeyParam(raw: string): string {
-  // data.go.kr provides either already URL-encoded keys (%2F, %2B, %3D) or decoded keys
   if (raw.includes("%")) return raw;
   return encodeURIComponent(raw);
 }
 
 /**
- * Query HIRA (건강보험심사평가원) Non-Payment Medical Fee Detail API.
+ * Query HIRA (건강보험심사평가원) Non-Payment Medical Fee Hospital List API.
+ * Uses the verified `getNonPaymentItemHospList` endpoint with real item codes
+ * (H1100 치과임플란트, L1100 광중합형 복합레진 충전, O0100 골드크라운).
  * Strictly reads HIRA_API_KEY from server environment variables.
  */
 export async function searchHiraNonPayment(params: {
-  keyword: string;      // 항목명 (예: 임플란트, 교정, 스케일링, 레이저)
+  keyword: string;
   hospitalName?: string;
   sidoCd?: string;
   numOfRows?: number;
@@ -53,15 +62,16 @@ export async function searchHiraNonPayment(params: {
     };
   }
 
+  const resolved = resolveHiraItemCode(params.keyword);
   const encodedKey = normalizeServiceKeyParam(key);
   const qs = new URLSearchParams({
     pageNo: "1",
-    numOfRows: String(params.numOfRows ?? 20),
+    numOfRows: String(params.numOfRows ?? 25),
+    itemCd: resolved.code,
     _type: "json",
   });
-  if (params.keyword.trim()) qs.set("itemNm", params.keyword.trim());
-  if (params.hospitalName?.trim()) qs.set("yadmNm", params.hospitalName.trim());
   if (params.sidoCd?.trim()) qs.set("sidoCd", params.sidoCd.trim());
+  if (params.hospitalName?.trim()) qs.set("yadmNm", params.hospitalName.trim());
 
   const url = `${HIRA_BASE}?serviceKey=${encodedKey}&${qs.toString()}`;
 
@@ -122,18 +132,18 @@ export async function searchHiraNonPayment(params: {
       clCdNm: String(it.clCdNm ?? ""),
       sidoCdNm: String(it.sidoCdNm ?? ""),
       sgguCdNm: String(it.sgguCdNm ?? ""),
-      addr: String(it.addr ?? ""),
-      npayKorNm: String(it.npayKorNm ?? ""),
-      minPrc: Number(it.minPrc ?? 0),
-      maxPrc: Number(it.maxPrc ?? 0),
-      adtFrDd: String(it.adtFrDd ?? ""),
+      addr: [it.sidoCdNm, it.sgguCdNm].filter(Boolean).join(" "),
+      npayKorNm: String(it.divCd2Nm ?? resolved.label),
+      minPrc: Number(it.prcMin ?? it.itmPrcMin ?? 0),
+      maxPrc: Number(it.prcMax ?? it.itmPrcMax ?? 0),
+      adtFrDd: String(it.invtDt ?? ""),
       url: String(it.url ?? ""),
     }));
 
     if (items.length === 0) {
       return {
         status: "empty",
-        message: "조건에 맞는 심평원 비급여 진료비 내역이 없습니다. 항목명이나 지역을 넓혀 다시 검색해 보세요.",
+        message: `${resolved.label}(${resolved.code}) 조건에 맞는 심평원 비급여 진료비 내역이 없습니다. 지역이나 병원명을 넓혀 다시 검색해 보세요.`,
         items: [],
         totalCount: 0,
         sourceUrl: HIRA_PORTAL_URL,
@@ -165,10 +175,11 @@ interface HiraRawItem {
   clCdNm?: string;
   sidoCdNm?: string;
   sgguCdNm?: string;
-  addr?: string;
-  npayKorNm?: string;
-  minPrc?: number | string;
-  maxPrc?: number | string;
-  adtFrDd?: string;
+  divCd2Nm?: string;
+  prcMin?: number | string;
+  prcMax?: number | string;
+  itmPrcMin?: number | string;
+  itmPrcMax?: number | string;
+  invtDt?: string;
   url?: string;
 }
