@@ -40,9 +40,110 @@ interface RawGenRankQuestionResult {
   responses: RawGenRankResponse[];
 }
 
+export interface LatestRunStatus {
+  latestWeek: string;
+  measuredWeek: string;
+  hasNewWeek: boolean;
+  checkedVia: "live" | "cache" | "snapshot";
+}
+
+interface RawRunsResponse {
+  runs?: { week_start?: string; status?: string }[];
+  latest_week?: string;
+}
+
 /**
- * Fetch fresh GenRank.com API v2 results with ETag + 6h TTL cache and 10s timeout.
- * Falls back gracefully to the measured snapshot when GENRANKAPI_KEY is absent or upstream fails.
+ * Check GET /api/v2/runs?language=ko (6h TTL + ETag) to detect new GenRank measurement weeks.
+ */
+export async function fetchLatestRunWeek(): Promise<LatestRunStatus> {
+  const ds = getMeasuredDataset();
+  const measuredWeek = ds.summary.measuredWeek;
+  const key = process.env.GENRANKAPI_KEY?.trim();
+  if (!key) {
+    return {
+      latestWeek: measuredWeek,
+      measuredWeek,
+      hasNewWeek: false,
+      checkedVia: "snapshot",
+    };
+  }
+
+  const path = "/runs?language=ko";
+  const now = Date.now();
+  const cached = cache.get(path) as CacheEntry<string> | undefined;
+  if (cached && cached.expiresAt > now) {
+    return {
+      latestWeek: cached.data,
+      measuredWeek,
+      hasNewWeek: cached.data > measuredWeek,
+      checkedVia: "cache",
+    };
+  }
+
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}` };
+  if (cached?.etag) headers["If-None-Match"] = cached.etag;
+
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      headers,
+      signal: AbortSignal.timeout(8_000),
+      cache: "no-store",
+    });
+
+    if (res.status === 304 && cached) {
+      cached.expiresAt = now + CACHE_TTL_MS;
+      return {
+        latestWeek: cached.data,
+        measuredWeek,
+        hasNewWeek: cached.data > measuredWeek,
+        checkedVia: "cache",
+      };
+    }
+
+    if (!res.ok) {
+      return {
+        latestWeek: cached?.data ?? measuredWeek,
+        measuredWeek,
+        hasNewWeek: (cached?.data ?? measuredWeek) > measuredWeek,
+        checkedVia: "snapshot",
+      };
+    }
+
+    const raw = (await res.json()) as RawRunsResponse;
+    const latest =
+      raw.latest_week ||
+      (raw.runs ?? [])
+        .map((r) => r.week_start ?? "")
+        .filter((w) => /^\d{4}-\d{2}-\d{2}$/.test(w))
+        .sort()
+        .pop() ||
+      measuredWeek;
+
+    cache.set(path, {
+      data: latest,
+      etag: res.headers.get("etag") ?? undefined,
+      expiresAt: now + CACHE_TTL_MS,
+    });
+
+    return {
+      latestWeek: latest,
+      measuredWeek,
+      hasNewWeek: latest > measuredWeek,
+      checkedVia: "live",
+    };
+  } catch {
+    return {
+      latestWeek: cached?.data ?? measuredWeek,
+      measuredWeek,
+      hasNewWeek: (cached?.data ?? measuredWeek) > measuredWeek,
+      checkedVia: "snapshot",
+    };
+  }
+}
+
+/**
+ * Fetch fresh GenRank.com API v2 results with ETag + 6h TTL cache and automatic
+ * weekly invalidation when GET /runs reports a newer week_start.
  */
 export async function fetchLiveQuestion(
   slug: string
@@ -57,10 +158,15 @@ export async function fetchLiveQuestion(
     return { question: fallback, cacheStatus: "snapshot" };
   }
 
+  const runStatus = await fetchLatestRunWeek();
   const path = `/questions/${encodeURIComponent(slug)}/results?language=ko`;
   const now = Date.now();
   const cached = cache.get(path) as CacheEntry<MeasuredQuestion> | undefined;
-  if (cached && cached.expiresAt > now) {
+  if (
+    cached &&
+    cached.expiresAt > now &&
+    cached.data.weekStart >= runStatus.latestWeek
+  ) {
     return { question: cached.data, cacheStatus: "cache" };
   }
 

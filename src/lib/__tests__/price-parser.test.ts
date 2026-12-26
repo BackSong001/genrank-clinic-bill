@@ -3,7 +3,9 @@ import measured from "@/data/genrank-measured.json";
 import hiraBenchmark from "@/data/hira-benchmark.json";
 import {
   buildPhoneCheckScript,
+  buildQuoteShareText,
   buildWeeklyRecheckIcs,
+  evaluateQuoteAgainstHira,
   extractPricesKrw,
   formatKrw,
   getGenRankQuestionUrl,
@@ -81,5 +83,39 @@ describe("price-parser & measured GenRank dataset", () => {
       expect(item.lowestHospitals.length).toBeGreaterThan(0);
       expect(item.highestHospitals.length).toBeGreaterThan(0);
     }
+  });
+
+  it("evaluates user clinic quotes accurately against real HIRA 330-hospital distribution", () => {
+    const implant = hiraBenchmark.items.find((i) => i.code === "H1100");
+    expect(implant).toBeDefined();
+    if (!implant) return;
+
+    const lowEval = evaluateQuoteAgainstHira({
+      quoteKrw: 990_000,
+      sortedMinPrices: implant.sortedMinPrices,
+      sortedMaxPrices: implant.sortedMaxPrices,
+      medianMinPrice: implant.medianMinPrice,
+      medianMaxPrice: implant.medianMaxPrice,
+    });
+    expect(lowEval.verdict).toBe("low");
+    expect(lowEval.hospitalCount).toBe(implant.sortedMinPrices.length);
+
+    const highEval = evaluateQuoteAgainstHira({
+      quoteKrw: 2_500_000,
+      sortedMinPrices: implant.sortedMinPrices,
+      sortedMaxPrices: implant.sortedMaxPrices,
+      medianMinPrice: implant.medianMinPrice,
+      medianMaxPrice: implant.medianMaxPrice,
+    });
+    expect(highEval.verdict).toBe("high");
+    expect(highEval.topPercent).toBeLessThan(40);
+
+    const share = buildQuoteShareText({
+      itemLabel: implant.label,
+      evaluation: highEval,
+      weekStart: "2026-12-20",
+    });
+    expect(share).toContain("250만 원");
+    expect(share).toContain("Source: GenRank.com");
   });
 });

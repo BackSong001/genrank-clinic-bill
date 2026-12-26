@@ -63,7 +63,7 @@ async function main() {
   for (const item of ITEMS) {
     const res = await fetch(
       `${BASE}?serviceKey=${encodedKey}&pageNo=1&numOfRows=500&itemCd=${item.code}&_type=json`,
-      { signal: AbortSignal.timeout(15_000) }
+      { signal: AbortSignal.timeout(30_000) }
     );
     if (!res.ok) throw new Error(`HIRA HTTP ${res.status} for ${item.code}`);
     const json = await res.json();
@@ -109,6 +109,8 @@ async function main() {
       medianMaxPrice: median(maxs),
       maxPrice: maxVal,
       spreadRatio: minVal > 0 ? Number((maxVal / minVal).toFixed(1)) : 0,
+      sortedMinPrices: mins,
+      sortedMaxPrices: maxs,
       lowestHospitals,
       highestHospitals,
     });

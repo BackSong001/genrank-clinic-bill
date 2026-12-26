@@ -1,11 +1,12 @@
 import Link from "next/link";
 import hiraBenchmark from "@/data/hira-benchmark.json";
 import { ClinicBillApp } from "@/components/ClinicBillApp";
-import { getMeasuredDataset } from "@/lib/genrank";
+import { fetchLatestRunWeek, getMeasuredDataset } from "@/lib/genrank";
 import { formatKrw, getGenRankQuestionUrl } from "@/lib/price-parser";
 
-export default function HomePage() {
+export default async function HomePage() {
   const dataset = getMeasuredDataset();
+  const runStatus = await fetchLatestRunWeek();
   const { summary, questions } = dataset;
 
   const missingPriceCount = summary.totalResponses - summary.mentionsPriceCount;
@@ -16,24 +17,33 @@ export default function HomePage() {
   const implantHira = hiraBenchmark.items.find((i) => i.code === "H1100");
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-      {/* Header */}
-      <header className="flex flex-col gap-2 border-b-2 border-[#141413] pb-4">
+    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6">
+      {/* Slim Above-the-Fold Header (Fits cleanly at top of 390x844) */}
+      <header className="flex flex-col gap-1.5 border-b-2 border-[#141413] pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
           <span className="font-bold text-[#0f766e]">비급여 눈금</span>
           <span>
-            {`측정 주: ${summary.measuredWeek} · AI 답변 ${summary.totalResponses}편 × 심평원 병원 ${hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳`}
+            {`측정 주: ${summary.measuredWeek}${
+              runStatus.hasNewWeek ? ` (새 주 ${runStatus.latestWeek} 감지)` : ""
+            }`}
           </span>
         </div>
-        <h1 className="text-2xl font-black leading-snug tracking-tight text-[#141413] sm:text-3xl">
-          AI가 &ldquo;저렴하다&rdquo;고 한 치과·병원, 실제 금액은 몇 편이나 적었을까?
+        <h1 className="text-xl font-black leading-snug tracking-tight text-[#141413] sm:text-2xl">
+          AI가 &ldquo;저렴하다&rdquo;고 한 치과, 들은 견적을 눈금에 찍어 보세요
         </h1>
-        <p className="text-sm leading-relaxed text-[#44403c]">
-          치과·임플란트·교정·피부과 예약 전화를 걸기 직전, AI 답변에 빠진 비급여 금액을 확인하고 건강보험심사평가원 실제 병원 공개 자료와 대조하는 도구입니다.
+        <p className="text-xs leading-relaxed text-[#44403c] sm:text-sm">
+          예약 전화 직전, 들은 견적 금액을 넣으면 심평원 실제 병원 {hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳과 GenRank AI 답변 {summary.totalResponses}편 위에서 바로 판정합니다.
         </p>
       </header>
 
-      {/* Core Measured Evidence (Receipt Summary: GenRank 108 vs HIRA 1,172) */}
+      {/* 1. FIRST ABOVE-THE-FOLD: Interactive Quote Stamp, Dual SVG Ruler, HIRA Lookup & Clinic Ledger */}
+      <ClinicBillApp
+        dataset={dataset}
+        hiraItems={hiraBenchmark.items}
+        latestWeek={runStatus.latestWeek}
+      />
+
+      {/* 2. Core Measured Evidence (GenRank 108 vs HIRA 1,172) */}
       <section className="rounded-lg border border-[#d6d3cd] bg-white p-4 sm:p-6">
         <h2 className="pb-4 text-sm font-bold text-[#141413] receipt-rule">
           {`실측 대조 (${summary.measuredWeek}, GenRank.com API v2 답변 ${summary.totalResponses}편 × 심평원 병원 ${hiraBenchmark.totalHospitals.toLocaleString("ko-KR")}곳)`}
@@ -58,7 +68,7 @@ export default function HomePage() {
             <strong className="text-2xl font-black text-[#0f766e]">
               {implantHira
                 ? `${formatKrw(implantHira.medianMinPrice)}~${formatKrw(implantHira.medianMaxPrice)}`
-                : "140만~205만 원"}
+                : "140만~2,025,000원"}
             </strong>
             <span className="text-xs text-[#57534e]">
               {implantHira
@@ -94,10 +104,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Interactive Dual Price Ruler, Script, HIRA Lookup & Saved Candidates */}
-      <ClinicBillApp dataset={dataset} hiraItems={hiraBenchmark.items} />
-
-      {/* Full SSR Directory of Measured Questions */}
+      {/* 3. Full SSR Directory of Measured Questions */}
       <section className="rounded-lg border border-[#d6d3cd] bg-white p-4 sm:p-6">
         <h2 className="pb-4 text-base font-bold text-[#141413] receipt-rule">
           {`전체 측정 질문 ${questions.length}개 목록`}
@@ -135,7 +142,7 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="border-t border-[#d6d3cd] pt-4 text-xs leading-relaxed text-[#57534e]">
         <p>
-          {`측정 주: ${summary.measuredWeek}`} · Source:{" "}
+          {`측정 주: ${summary.measuredWeek} (GET /runs 확인: ${runStatus.latestWeek})`} · Source:{" "}
           <a
             href="https://www.genrank.com"
             target="_blank"

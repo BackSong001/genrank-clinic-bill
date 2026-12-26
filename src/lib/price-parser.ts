@@ -98,3 +98,96 @@ export function buildWeeklyRecheckIcs(params: {
     "END:VCALENDAR",
   ].join("\r\n");
 }
+
+export interface QuoteEvaluation {
+  quoteKrw: number;
+  hospitalCount: number;
+  cheaperThanOrEqualCount: number;
+  moreExpensiveCount: number;
+  topPercent: number;      // e.g. 15 means "상위 15%" (more expensive than 85%)
+  bottomPercent: number;   // e.g. 15 means "하위 15%"
+  diffFromMedianMin: number;
+  verdict: "low" | "mid" | "high";
+  verdictLabel: string;
+  guidance: string;
+}
+
+/**
+ * Evaluate a user's clinic quote against the real sorted HIRA hospital fee distribution.
+ * Pure deterministic calculation — zero estimation.
+ */
+export function evaluateQuoteAgainstHira(params: {
+  quoteKrw: number;
+  sortedMinPrices: number[];
+  sortedMaxPrices: number[];
+  medianMinPrice: number;
+  medianMaxPrice: number;
+}): QuoteEvaluation {
+  const { quoteKrw, sortedMinPrices, sortedMaxPrices, medianMinPrice, medianMaxPrice } =
+    params;
+  const total = sortedMinPrices.length;
+  if (total === 0) {
+    return {
+      quoteKrw,
+      hospitalCount: 0,
+      cheaperThanOrEqualCount: 0,
+      moreExpensiveCount: 0,
+      topPercent: 50,
+      bottomPercent: 50,
+      diffFromMedianMin: 0,
+      verdict: "mid",
+      verdictLabel: "심평원 비교 기준",
+      guidance: "비교할 병원 데이터가 없습니다.",
+    };
+  }
+
+  // Compare quote against each hospital's midpoint (min+max)/2 for fair positioning
+  let cheaperOrEq = 0;
+  for (let i = 0; i < total; i++) {
+    const mid = Math.round(((sortedMinPrices[i] ?? 0) + (sortedMaxPrices[i] ?? 0)) / 2);
+    if (mid <= quoteKrw) cheaperOrEq++;
+  }
+  const moreExpensive = Math.max(0, total - cheaperOrEq);
+  const bottomPercent = Math.max(1, Math.min(99, Math.round((cheaperOrEq / total) * 100)));
+  const topPercent = Math.max(1, Math.min(99, 100 - bottomPercent));
+  const diffFromMedianMin = quoteKrw - medianMinPrice;
+
+  let verdict: "low" | "mid" | "high" = "mid";
+  let verdictLabel = "심평원 중앙 범위";
+  let guidance = `심평원 실제 병원 ${total}곳 최소~최대 중앙값(${formatKrw(medianMinPrice)}~${formatKrw(medianMaxPrice)}) 안쪽입니다.`;
+
+  if (quoteKrw < medianMinPrice) {
+    verdict = "low";
+    verdictLabel = `하위 ${bottomPercent}% · 저가 주의`;
+    guidance = `심평원 ${total}곳 최소가 중앙값(${formatKrw(medianMinPrice)})보다 ${formatKrw(Math.abs(diffFromMedianMin))} 낮습니다. 보철·뼈이식·진단비 추가 여부를 꼭 물으세요.`;
+  } else if (quoteKrw > medianMaxPrice) {
+    verdict = "high";
+    verdictLabel = `상위 ${topPercent}% · 중앙값 초과`;
+    guidance = `심평원 ${total}곳 최대가 중앙값(${formatKrw(medianMaxPrice)})보다 ${formatKrw(quoteKrw - medianMaxPrice)} 높습니다. 재료·시술 범위를 비교해 보세요.`;
+  } else {
+    verdict = "mid";
+    verdictLabel = `상위 ${topPercent}% · 중앙 범위`;
+  }
+
+  return {
+    quoteKrw,
+    hospitalCount: total,
+    cheaperThanOrEqualCount: cheaperOrEq,
+    moreExpensiveCount: moreExpensive,
+    topPercent,
+    bottomPercent,
+    diffFromMedianMin,
+    verdict,
+    verdictLabel,
+    guidance,
+  };
+}
+
+export function buildQuoteShareText(params: {
+  itemLabel: string;
+  evaluation: QuoteEvaluation;
+  weekStart: string;
+}): string {
+  const { itemLabel, evaluation, weekStart } = params;
+  return `[비급여 눈금] ${itemLabel} 견적 ${formatKrw(evaluation.quoteKrw)} 판정\n결과: 심평원 실제 병원 ${evaluation.hospitalCount}곳 기준 ${evaluation.verdictLabel}\n${evaluation.guidance}\n(측정 주 ${weekStart} · Source: GenRank.com · https://genrank-clinic-bill.vercel.app)`;
+}

@@ -69,7 +69,21 @@ async function main() {
         const minTapBtnPx = tapBtns.length
           ? Math.min(...tapBtns.map((el) => Math.round(el.getBoundingClientRect().height)))
           : 48;
-        return { overflowPx, h1FontPx, bodyFontPx, minTapBtnPx };
+        const measureRect = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) };
+        };
+        const aboveFold = {
+          h1: measureRect("h1"),
+          itemPills: measureRect('[data-testid="item-pills"]'),
+          quoteInput: measureRect('[data-testid="quote-input"]'),
+          quoteStamp: measureRect('[data-testid="quote-stamp"]'),
+          dualSvgRuler: measureRect('[data-testid="dual-svg-ruler"]'),
+          copyScriptBtn: measureRect('[data-testid="copy-script-btn"]'),
+        };
+        return { overflowPx, h1FontPx, bodyFontPx, minTapBtnPx, aboveFold };
       });
       viewportResults.push({ route, viewport: vp.name, ...metrics });
       await page.close();

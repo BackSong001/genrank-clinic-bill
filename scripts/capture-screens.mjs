@@ -26,7 +26,7 @@ async function main() {
 
   // 2. Live HIRA non-payment lookup (real 330 hospitals!)
   await page.getByRole("button", { name: "비급여 금액 조회" }).click();
-  await page.getByText("후보 저장").first().waitFor({ state: "visible", timeout: 15_000 });
+  await page.getByText("견적장 담기").first().waitFor({ state: "visible", timeout: 15_000 });
   await page.getByRole("heading", { name: /건강보험심사평가원/ }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(TMP_DIR, "02-hira.png") });
